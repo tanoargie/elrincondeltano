@@ -17,33 +17,26 @@ Improve how readers browse and move through the blog, with no new npm dependenci
 - `src/pages/index.tsx` queries `allMdx` with no `sort`, so card order is whatever Gatsby returns.
 - `src/components/postPreview.tsx` renders only title / subtitle / tags — no date.
 - `src/templates/post.tsx` has a "← Volver" back link but no next/previous navigation, and its metadata row shows `date` and `tags` but no reading time.
-- `frontmatter.date` is a free-text string in `ddd, D MMM YYYY` form (e.g. `Mon, 28 Sep 2026`), so it cannot be sorted lexicographically.
+- `frontmatter.date` is a free-text string in `ddd, D MMM YYYY` form (e.g. `Mon, 28 Sep 2026`), so it cannot be sorted lexicographically — this spec standardizes it to ISO `YYYY-MM-DD`.
 
 ## Decisions
 
-- **Sort key is derived at build time from the existing `date` string** — no new frontmatter field and no edits to the 16 MDX files. A small deterministic parser (see below) normalizes the free-text date into a `YYYY-MM-DD` string used only for sorting; the human-facing `date` string is still displayed as-is.
+- **`frontmatter.date` becomes a plain ISO `YYYY-MM-DD` string** — the 16 MDX files are edited to ISO dates, and sorting is done directly on `frontmatter.date` (ISO sorts lexicographically). A schema customization pins `date` to `String` so Gatsby doesn't infer it as a `Date` scalar (which would timezone-shift the rendered date and the RSS feed).
 - **Reading time** = `ceil(word count / 200)`, minimum 1, computed from the raw MDX body (frontmatter stripped). It is an estimate, not exact.
 - **Dates are displayed as-is** (no locale reformatting) — out of scope.
 
 ## Design
 
-### 1. `gatsby-node.ts` — build-time fields + page context
+### 1. `gatsby-node.ts` — schema + build-time field + page context
 
-Add `exports.onCreateNode` that, for `Mdx` nodes only, uses `createNodeField` to attach:
+- `createSchemaCustomization` pins `MdxFrontmatter.date` to `String` so Gatsby doesn't infer it as a `Date` scalar (which would timezone-shift the rendered date and the RSS feed).
+- `exports.onCreateNode`, for `Mdx` nodes only, uses `createNodeField` to attach `timeToRead` (`Int`) — word count of `rawBody` (frontmatter block removed) ÷ 200, ceiling, min 1.
 
-- `dateSort` (`String`, `YYYY-MM-DD`) — parsed from `frontmatter.date`, or `null` if unparseable.
-- `timeToRead` (`Int`) — word count of `rawBody` (frontmatter block removed) ÷ 200, ceiling, min 1.
-
-Date parser accepts the two formats this blog uses (or may use):
-
-- `ddd, D MMM YYYY` — e.g. `Mon, 28 Sep 2026`, `Sat, 1 Mar 2025` (current format).
-- `YYYY-MM-DD` — e.g. `2026-09-28` (future, if a sortable field is ever preferred).
-
-In `createPages`, query `allMdx(sort: { fields: [fields___dateSort, frontmatter___title], order: [DESC, ASC] })` and pass each page's nearest neighbours into `context` as `newer` / `older` (`{ slug, title }` or `null`).
+In `createPages`, query `allMdx(sort: { fields: [frontmatter___date, frontmatter___title], order: [DESC, ASC] })` and pass each page's nearest neighbours into `context` as `newer` / `older` (`{ slug, title }` or `null`).
 
 ### 2. `src/pages/index.tsx`
 
-- Add `sort: { fields: [fields___dateSort, frontmatter___title], order: [DESC, ASC] }` to the `allMdx` query.
+- Add `sort: { fields: [frontmatter___date, frontmatter___title], order: [DESC, ASC] }` to the `allMdx` query.
 - Add `date` to the `frontmatter` selection.
 
 ### 3. `src/components/postPreview.tsx` + `src/utils/types.ts`

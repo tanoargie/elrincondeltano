@@ -5,7 +5,7 @@ Spec: `docs/superpowers/specs/2026-11-28-reading-ux-design.md`
 
 ## Tasks
 
-1. **`gatsby-node.ts`** — add `onCreateNode` (attach `fields.dateSort` and `fields.timeToRead` to `Mdx` nodes) and update `createPages` to sort by date and pass `newer`/`older` in page context.
+1. **`gatsby-node.ts`** — pin `MdxFrontmatter.date` to `String` via `createSchemaCustomization`, add `onCreateNode` (attach `fields.timeToRead` to `Mdx` nodes), and update `createPages` to sort by `frontmatter.date` and pass `newer`/`older` in page context. Convert the 16 `src/content/*.mdx` frontmatter dates to ISO `YYYY-MM-DD`.
 2. **`src/utils/types.ts`** — add `date: string` to `Post`.
 3. **`src/pages/index.tsx`** — sort the `allMdx` query and fetch `date`.
 4. **`src/components/postPreview.tsx`** — render the date on the card.
