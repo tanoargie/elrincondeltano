@@ -71,7 +71,7 @@ export const Head: HeadFC = () => <SEO title="El Rincón del Tano" />
 
 export const query = graphql`
   query {
-    allMdx(sort: { fields: [frontmatter___date, frontmatter___title], order: [DESC, ASC] }) {
+    allMdx(sort: { fields: [fields___dateSort, frontmatter___title], order: [DESC, ASC] }) {
       nodes {
         id
         frontmatter {
