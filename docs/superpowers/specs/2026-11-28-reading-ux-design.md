@@ -32,7 +32,7 @@ Improve how readers browse and move through the blog, with no new npm dependenci
 Add `exports.onCreateNode` that, for `Mdx` nodes only, uses `createNodeField` to attach:
 
 - `dateSort` (`String`, `YYYY-MM-DD`) — parsed from `frontmatter.date`, or `null` if unparseable.
-- `timeToRead` (`Int`) — word count of `rawBody` (frontmatter block removed) ÷ 200, ceiling, min 1.
+- `timeToRead` (`Int`) — word count of the MDX body (`node.body`; gatsby-plugin-mdx already strips frontmatter) ÷ 200, ceiling, min 1.
 
 Date parser handles the single format this blog uses:
 

@@ -18,10 +18,9 @@ function parseDateSort(value) {
   return `${rfc[3]}-${String(month + 1).padStart(2, "0")}-${day}`
 }
 
-// Rough reading time in minutes from the raw MDX body (frontmatter stripped).
-function computeTimeToRead(rawBody) {
-  if (typeof rawBody !== "string") return null
-  const body = rawBody.replace(/^---[\s\S]*?---\s*/, "").trim()
+// Rough reading time in minutes from the raw MDX body (frontmatter already stripped).
+function computeTimeToRead(body) {
+  if (typeof body !== "string") return null
   const words = body ? body.split(/\s+/).filter(Boolean).length : 0
   return Math.max(1, Math.ceil(words / 200))
 }
@@ -34,7 +33,7 @@ exports.onCreateNode = ({ node, actions }) => {
     actions.createNodeField({ node, name: "dateSort", value: dateSort })
   }
 
-  const timeToRead = computeTimeToRead(node.rawBody)
+  const timeToRead = computeTimeToRead(node.body)
   if (timeToRead !== null) {
     actions.createNodeField({ node, name: "timeToRead", value: timeToRead })
   }
